@@ -20,6 +20,21 @@ const io = new Server(server, {
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Health check — shows DB status
+app.get('/health', async (req, res) => {
+  const info = { status: 'ok', db: process.env.DATABASE_URL ? 'postgres' : 'file', time: new Date() };
+  if (process.env.DATABASE_URL) {
+    try {
+      const { Pool } = require('pg');
+      const p = new Pool({ connectionString: process.env.DATABASE_URL.replace(/[&?]channel_binding=[^&]*/g, ''), ssl: { rejectUnauthorized: false } });
+      await p.query('SELECT 1');
+      await p.end();
+      info.dbStatus = 'connected';
+    } catch (e) { info.dbStatus = 'ERROR: ' + e.message; }
+  }
+  res.json(info);
+});
+
 // ─────────────────────────────────────────────
 // User storage — PostgreSQL in production, JSON file in dev
 // ─────────────────────────────────────────────
