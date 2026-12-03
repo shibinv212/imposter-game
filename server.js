@@ -12,10 +12,10 @@ const crypto = require('crypto');
 const app = express();
 const server = http.createServer(app);
 
-// On Render/production use WebSocket only (no sticky-session needed)
+// Allow both WebSocket and polling — Render's proxy needs polling fallback
 const io = new Server(server, {
   cors: { origin: '*' },
-  transports: process.env.NODE_ENV === 'production' ? ['websocket'] : ['websocket', 'polling'],
+  transports: ['websocket', 'polling'],
 });
 
 app.use(express.static(path.join(__dirname, 'public')));
