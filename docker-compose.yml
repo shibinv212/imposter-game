@@ -1,0 +1,10 @@
+services:
+  imposter-game:
+    build: .
+    container_name: imposter-game
+    ports:
+      - "3000:3000"
+    volumes:
+      # Persist user accounts across restarts
+      - ./users.json:/app/users.json
+    restart: unless-stopped

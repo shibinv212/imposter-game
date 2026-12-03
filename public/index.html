@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Imposter Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ADMIN BAR -->
+  <div id="adminBar" class="admin-bar hidden">
+    <span>👑 Host · Room <span id="adminRoomCode"></span></span>
+    <button id="adminResetBtn" class="admin-reset-btn">↺ Reset Room</button>
+  </div>
+
+  <!-- ══ AUTH ══════════════════════════════ -->
+  <div id="screen-auth" class="screen active">
+    <div class="brand">
+      <div class="brand-icon">👾</div>
+      <div class="brand-name">IMPOSTER</div>
+      <div class="brand-sub">Who is hiding among you?</div>
+    </div>
+
+    <div id="authLogin" class="glass-card auth-form">
+      <h2 class="form-title">Welcome Back</h2>
+      <div class="field">
+        <label>Username</label>
+        <div class="input-wrap"><span class="iico">👤</span><input id="loginUser" type="text" maxlength="20"
+            placeholder="Your username" autocomplete="username"></div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap"><span class="iico">🔒</span><input id="loginPass" type="password" maxlength="40"
+            placeholder="Your password" autocomplete="current-password"></div>
+      </div>
+      <button id="loginBtn" class="btn btn-blue">Login →</button>
+      <p class="form-switch">Don't have an account? <a id="goRegister" href="#">Sign up</a></p>
+    </div>
+
+    <div id="authRegister" class="glass-card auth-form hidden">
+      <h2 class="form-title">Create Account</h2>
+      <div class="field">
+        <label>Username</label>
+        <div class="input-wrap"><span class="iico">👤</span><input id="regUser" type="text" maxlength="20"
+            placeholder="Choose a username" autocomplete="username"></div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap"><span class="iico">🔒</span><input id="regPass" type="password" maxlength="40"
+            placeholder="Min 4 characters" autocomplete="new-password"></div>
+      </div>
+      <div class="field">
+        <label>Confirm Password</label>
+        <div class="input-wrap"><span class="iico">✅</span><input id="regPass2" type="password" maxlength="40"
+            placeholder="Repeat password" autocomplete="new-password"></div>
+      </div>
+      <button id="registerBtn" class="btn btn-green">Create Account →</button>
+      <p class="form-switch">Already have an account? <a id="goLogin" href="#">Login</a></p>
+    </div>
+
+    <div id="authError" class="msg-error hidden"></div>
+  </div>
+
+  <!-- ══ HOME ══════════════════════════════ -->
+  <div id="screen-home" class="screen">
+
+    <div class="home-header">
+      <div class="home-logo">👾 IMPOSTER</div>
+      <div id="homeWelcome" class="home-welcome"></div>
+    </div>
+
+    <div class="home-cards">
+
+      <!-- Create Room -->
+      <div class="home-card home-card--create" id="createRoomCard">
+        <div class="hc-glow"></div>
+        <div class="hc-icon">🏠</div>
+        <div class="hc-title">Create Room</div>
+        <div class="hc-desc">Start a new game · You'll be the host</div>
+        <button id="createRoomBtn" class="btn hc-btn hc-btn--blue">
+          Create Room →
+        </button>
+      </div>
+
+      <!-- Join Room -->
+      <div class="home-card home-card--join">
+        <div class="hc-glow hc-glow--purple"></div>
+        <div class="hc-icon">🔗</div>
+        <div class="hc-title">Join Room</div>
+        <div class="hc-desc">Enter the 4-letter code to join a room</div>
+        <div class="hc-input-row">
+          <input id="roomCodeInput" type="text" maxlength="4"
+            placeholder="A B C D" class="hc-code-input"
+            autocomplete="off" spellcheck="false">
+          <button id="joinRoomBtn" class="btn hc-btn hc-btn--purple">Join →</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div id="homeError" class="msg-error hidden"></div>
+    <button id="homeLogoutBtn" class="btn-link home-logout">← Logout</button>
+  </div>
+
+  <!-- ══ LOBBY ══════════════════════════════ -->
+  <div id="screen-lobby" class="screen">
+    <div class="brand sm">
+      <div class="brand-icon">👾</div>
+      <div class="brand-name">IMPOSTER</div>
+    </div>
+
+    <div class="room-code-banner">
+      <div class="rcb-label">Room Code</div>
+      <div class="rcb-code" id="lobbyCode">----</div>
+      <button class="rcb-copy" id="copyCodeBtn" title="Copy code">📋 Copy</button>
+    </div>
+
+    <div class="glass-card lobby-card">
+      <div class="lobby-header">
+        <span class="lh-title">Players</span>
+        <span class="lh-count" id="playerCount">0 / 12</span>
+      </div>
+      <div id="playerListLobby" class="player-list"></div>
+    </div>
+
+    <div id="lobbyHostControls" class="hidden">
+      <p class="hint" id="lobbyHint"></p>
+      <button id="startBtn" class="btn btn-green full hidden">▶ Start Game</button>
+    </div>
+    <div id="lobbyWaitMsg" class="hint">Waiting for host to start the game…</div>
+
+    <!-- Scoreboard (shown after first round) -->
+    <div id="scoreboard" class="glass-card hidden" style="width:100%">
+      <div class="sb-header">🏆 Scoreboard</div>
+      <div id="scoreboardList" class="sb-list"></div>
+    </div>
+
+    <div id="lobbyError" class="msg-error hidden"></div>
+    <button id="leaveRoomBtn" class="btn-link danger">← Leave Room</button>
+  </div>
+
+  <!-- ══ ROLE REVEAL ═════════════════════════ -->
+  <div id="screen-role" class="screen">
+    <p class="screen-label">Your Role This Round</p>
+    <div class="role-wrapper">
+      <div id="roleCard" class="role-card">
+        <div id="roleTitle"></div>
+        <div id="roleWord"></div>
+        <div id="roleHint"></div>
+      </div>
+      <div id="roleCover">
+        <span class="cover-icon">👁</span>
+        <span class="cover-text">Hold to reveal</span>
+      </div>
+    </div>
+    <button id="peekBtn" class="btn btn-peek" aria-label="Hold to reveal role">👁 Hold to Reveal</button>
+    <p class="hint">Release to hide. Keep your screen private!</p>
+    <button id="roleMeaningBtn" class="btn btn-meaning hidden">📖 Word Meaning</button>
+    <button id="readyBtn" class="btn btn-blue">I've Read It ✓</button>
+  </div> <!-- ══ PLAYING ════════════════════════════ -->
+  <div id="screen-playing" class="screen">
+    <div id="myRoleBadge"></div>
+    <div class="glass-card" style="width:100%;padding:16px 20px">
+      <div class="lobby-header">
+        <span class="lh-title">Players</span>
+        <span class="lh-count" id="playingRoomCode"></span>
+      </div>
+      <div id="playerListPlaying" class="player-list"></div>
+    </div>
+
+    <button id="meaningBtn" class="btn btn-meaning hidden">📖 Word Meaning</button>
+
+    <div id="hostVoteControl" class="hidden" style="width:100%;text-align:center">
+      <p class="hint">Discussion time — start the vote when ready.</p>
+      <button id="startVotingBtn" class="btn btn-yellow full">🗳 Start Voting</button>
+      <button id="skipRoundBtnPlay" class="btn btn-ghost" style="margin-top:8px">⏭ Skip Round</button>
+    </div>
+    <div id="waitingForHost" class="hint">Waiting for host to open voting…</div>
+    <button id="leaveRoomPlaying" class="btn-link danger">← Leave Room</button>
+  </div>
+
+  <!-- Meaning modal -->
+  <div id="meaningModal" class="meaning-modal hidden" aria-modal="true" role="dialog">
+    <div class="mm-backdrop" id="mmBackdrop"></div>
+    <div class="mm-panel glass-card">
+      <div class="mm-header">
+        <div>
+          <div class="mm-word-label">Word</div>
+          <div class="mm-word" id="mmWord"></div>
+        </div>
+        <button class="mm-close" id="mmClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mm-body" id="mmBody">
+        <p class="hint">Loading…</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Point table modal -->
+  <div id="pointTableModal" class="meaning-modal hidden" aria-modal="true" role="dialog">
+    <div class="mm-backdrop" id="ptBackdrop"></div>
+    <div class="mm-panel glass-card">
+      <div class="mm-header">
+        <div>
+          <div class="mm-word-label">Room <span id="ptRoomCode"></span></div>
+          <div class="mm-word">🏆 Point Table</div>
+        </div>
+        <button class="mm-close" id="ptClose" aria-label="Close">✕</button>
+      </div>
+      <div class="mm-body" id="ptBody"></div>
+    </div>
+  </div>
+
+  <!-- Floating point table button (shown when in a room) -->
+  <button id="pointTableBtn" class="pt-fab hidden" title="Point Table">🏆</button>
+
+  <!-- ══ VOTING ════════════════════════════ -->
+  <div id="screen-voting" class="screen">
+    <div class="vote-header">
+      <div class="vote-title">🗳 Vote</div>
+      <p class="hint">Who is the impostor?</p>
+    </div>
+    <div id="voteGrid" class="vote-grid"></div>
+    <button id="skipVoteBtn" class="btn btn-ghost">Skip Vote</button>
+    <div id="voteProgressMsg" class="hint"></div>
+    <div id="alreadyVotedMsg" class="hint hidden voted-lock">✔ Vote locked in</div>
+    <div id="hostSkipVoting" class="hidden" style="width:100%;text-align:center">
+      <button id="skipRoundBtnVote" class="btn btn-ghost" style="margin-top:4px">⏭ Skip Round</button>
+    </div>
+    <button id="leaveRoomVoting" class="btn-link danger">← Leave Room</button>
+  </div>
+
+  <!-- ══ RESULTS ════════════════════════════ -->
+  <div id="screen-results" class="screen">
+    <div id="ejectionMsg" class="eject-msg"></div>
+    <div id="outcomeMsg" class="outcome-msg"></div>
+
+    <div class="glass-card result-section">
+      <div class="rs-label">The word was</div>
+      <div id="revealWord" class="reveal-word"></div>
+    </div>
+
+    <div class="glass-card result-section">
+      <div class="rs-label">🏅 Points this round</div>
+      <div id="roundPoints" class="round-points"></div>
+    </div>
+
+    <div class="glass-card result-section">
+      <div class="rs-label">🏆 Scoreboard</div>
+      <div id="resultScoreboard" class="sb-list"></div>
+    </div>
+
+    <div class="glass-card result-section">
+      <div class="rs-label">Vote breakdown</div>
+      <div id="voteBreakdown" class="vote-breakdown"></div>
+    </div>
+
+    <button id="newGameBtn" class="btn btn-green hidden full">🔄 Play Again</button>
+    <p id="waitNewGame" class="hint">Waiting for host to start next round…</p>
+    <button id="leaveRoomResults" class="btn-link danger">← Leave Room</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="game.js"></script>
+
+  <!-- Walking characters (bottom of all screens) -->
+  <div class="walkers" aria-hidden="true">
+
+    <div class="walker" style="--spd:13s;--dly:0s;--c:#c51111;--d:#8b0000;--bot:10px">
+      <svg class="wc" viewBox="0 0 38 52" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="18" cy="24" rx="13" ry="17" fill="var(--c)" />
+        <rect x="28" y="14" width="8" height="13" rx="4" fill="var(--d)" />
+        <ellipse cx="16" cy="17" rx="9" ry="7" fill="rgba(130,220,255,.88)" />
+        <rect class="ll" x="8" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+        <rect class="rl" x="22" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+      </svg>
+    </div>
+
+    <div class="walker" style="--spd:17s;--dly:-6s;--c:#132ed2;--d:#0c1e8a;--bot:10px">
+      <svg class="wc" viewBox="0 0 38 52" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="18" cy="24" rx="13" ry="17" fill="var(--c)" />
+        <rect x="28" y="14" width="8" height="13" rx="4" fill="var(--d)" />
+        <ellipse cx="16" cy="17" rx="9" ry="7" fill="rgba(130,220,255,.88)" />
+        <rect class="ll" x="8" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+        <rect class="rl" x="22" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+      </svg>
+    </div>
+
+    <div class="walker" style="--spd:11s;--dly:-3s;--c:#117f2d;--d:#0a5a1f;--bot:10px">
+      <svg class="wc" viewBox="0 0 38 52" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="18" cy="24" rx="13" ry="17" fill="var(--c)" />
+        <rect x="28" y="14" width="8" height="13" rx="4" fill="var(--d)" />
+        <ellipse cx="16" cy="17" rx="9" ry="7" fill="rgba(130,220,255,.88)" />
+        <rect class="ll" x="8" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+        <rect class="rl" x="22" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+      </svg>
+    </div>
+
+    <div class="walker" style="--spd:20s;--dly:-11s;--c:#ed54ba;--d:#b03a8a;--bot:10px">
+      <svg class="wc" viewBox="0 0 38 52" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="18" cy="24" rx="13" ry="17" fill="var(--c)" />
+        <rect x="28" y="14" width="8" height="13" rx="4" fill="var(--d)" />
+        <ellipse cx="16" cy="17" rx="9" ry="7" fill="rgba(130,220,255,.88)" />
+        <rect class="ll" x="8" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+        <rect class="rl" x="22" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+      </svg>
+    </div>
+
+    <div class="walker" style="--spd:15s;--dly:-8s;--c:#f5f558;--d:#c4c410;--bot:10px">
+      <svg class="wc" viewBox="0 0 38 52" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="18" cy="24" rx="13" ry="17" fill="var(--c)" />
+        <rect x="28" y="14" width="8" height="13" rx="4" fill="var(--d)" />
+        <ellipse cx="16" cy="17" rx="9" ry="7" fill="rgba(100,200,80,.88)" />
+        <rect class="ll" x="8" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+        <rect class="rl" x="22" y="38" width="8" height="12" rx="4" fill="var(--d)" />
+      </svg>
+    </div>
+
+  </div>
+</body>
+
+</html>
