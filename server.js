@@ -28,8 +28,13 @@ let userStore;
 if (process.env.DATABASE_URL) {
   // ── Production: Supabase / Neon / any free PostgreSQL ──
   const { Pool } = require('pg');
+
+  // Strip unsupported params (channel_binding) that some PG versions reject
+  const cleanUrl = (process.env.DATABASE_URL || '')
+    .replace(/[&?]channel_binding=[^&]*/g, '');
+
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
+    connectionString: cleanUrl || process.env.DATABASE_URL,
     ssl: { rejectUnauthorized: false },
   });
 
